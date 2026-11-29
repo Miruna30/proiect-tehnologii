@@ -1,23 +1,63 @@
-/* Antetul: bandă portocalie sus, fundal antracit */
+/* Antetul: bandă portocalie sus, fundal antracit, lipit de marginea de sus */
 .header {
-  background: linear-gradient(160deg, var(--header-bg-2), var(--header-bg) 70%);
+  position: sticky;
+  top: 0;
+  z-index: 35;              /* deasupra meniului, ca butonul X să rămână vizibil */
+  background: var(--header-bg);
   color: var(--header-text);
-  border-top: 8px solid var(--accent);
+  border-top: 6px solid var(--accent);
+  transition: background 0.2s;
 }
 
+/* Pe pagina de start antetul plutește transparent peste imagine */
+.transparent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to bottom, rgba(13, 14, 13, 0.75), transparent);
+}
+
+/* după ce pagina de start a fost derulată, antetul redevine plin */
+.transparent.plin { background: var(--header-bg); }
+
 .inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
+  gap: 16px;
 }
+
+/* Butonul cu trei linii; când meniul e deschis, liniile formează un X */
+.burger {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.burger:hover { border-color: var(--accent); }
+
+.burger span {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--header-text);
+  transition: transform 0.25s, opacity 0.2s;
+}
+
+.deschis span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); }
+.deschis span:nth-child(2) { opacity: 0; }
+.deschis span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
 
 .logo {
   font-family: var(--font-titlu);
-  font-size: 2rem;
+  font-size: 1.9rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -28,34 +68,8 @@
 /* a doua parte a numelui, în portocaliu */
 .logo span { color: var(--accent); }
 
-.nav {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
-.link {
-  font-family: var(--font-titlu);
-  font-size: 1.15rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--header-muted);
-  text-decoration: none;
-  padding: 6px 14px;
-  border-bottom: 3px solid transparent;
-}
-
-.link:hover { color: var(--header-text); }
-
-/* pagina curentă, marcată de NavLink */
-.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
 .tema {
+  margin-left: auto;
   padding: 6px 14px;
   border: 1px solid var(--accent);
   border-radius: 4px;
@@ -72,11 +86,85 @@
   color: var(--on-accent);
 }
 
+/* Fundalul semitransparent din spatele meniului */
+.fundal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+/* Meniul lateral, ascuns în stânga până la deschidere */
+.meniu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(320px, 85vw);
+  padding: 90px 28px 28px;
+  background: var(--header-bg);
+  border-right: 4px solid var(--accent);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0.3s;
+}
+
+.vizibil {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.meniuTitlu {
+  margin: 0 0 12px;
+  color: var(--header-muted);
+  font-family: var(--font-logo);
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista li { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+.link {
+  display: block;
+  padding: 14px 4px;
+  font-family: var(--font-titlu);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--header-text);
+  text-decoration: none;
+  transition: color 0.15s, padding-left 0.15s;
+}
+
+.link:hover {
+  color: var(--accent);
+  padding-left: 12px;
+}
+
+/* pagina curentă, marcată de NavLink */
+.active { color: var(--accent); }
+
 .main {
   max-width: 1100px;
   margin: 32px auto;
   padding: 0 16px;
 }
+
+/* pagina de start are propriile secțiuni, pe toată lățimea */
+.mainStart { margin: 0; }
 
 .footer {
   text-align: center;
@@ -88,7 +176,7 @@
   padding: 16px 0 32px;
 }
 
-@media (max-width: 700px) {
-  .nav { margin-left: 0; order: 3; width: 100%; }
-  .tema { margin-left: auto; }
+@media (max-width: 500px) {
+  .logo { font-size: 1.5rem; }
+  .tema { font-size: 0.75rem; padding: 5px 8px; }
 }

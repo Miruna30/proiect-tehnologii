@@ -117,6 +117,17 @@ Component styles moved to CSS Modules (`*.module.css` next to each
 component); `src/index.css` keeps only the color variables and the shared
 classes. Fixed values and their labels live in `src/constants.js`.
 
+## Redesign: home page, side menu and services
+
+- `/` is now a home page: a full-screen blurred photo with the app name on
+  top and, further down, an "About us" section (`#despre`);
+- a menu button with three lines (top left) opens a side menu with
+  "Despre noi", "Serviciile noastre" and "Intervenții";
+- `/servicii` lists the kinds of interventions (service, repair, diagnosis,
+  inspection) with the usual jobs and a few details about each;
+- the list and the add form moved, unchanged, to `/interventii`; the detail
+  page stays at `/interventii/:id`.
+
 ## How to run
 
 Requires Node.js 20.19 or newer.

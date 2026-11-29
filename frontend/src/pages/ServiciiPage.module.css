@@ -1,0 +1,117 @@
+.intro { margin-bottom: 28px; }
+
+.supratitlu {
+  margin: 0 0 6px;
+  color: var(--accent-text);
+  font-family: var(--font-titlu);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.titlu {
+  margin: 0 0 12px;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.lead {
+  max-width: 760px;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.grup { margin-bottom: 24px; }
+
+.antet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* eticheta tipului, mai mare decât în listă */
+.antet :global(.badge) {
+  font-size: 1.05rem;
+  padding: 4px 14px;
+}
+
+.descriere {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* lucrările, pe o grilă care se adaptează la lățimea ecranului */
+.lucrari {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.lucrare {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.lucrare:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lucrare h3 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.detalii {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+.info dt {
+  font-family: var(--font-titlu);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.info dd { margin: 0; }
+
+/* prețul, împins la baza cardului */
+.pret {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.pret strong {
+  color: var(--accent-text);
+  font-family: var(--font-titlu);
+  font-size: 1.3rem;
+}
+
+.final {
+  text-align: center;
+  margin: 8px 0 16px;
+}

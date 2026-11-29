@@ -61,7 +61,7 @@ export default function InterventieDetaliuPage() {
         <p className="error" role="alert" data-testid="error">
           Intervenția nu a putut fi încărcată: {error}
         </p>
-        <Link to="/">Înapoi la intervenții</Link>
+        <Link to="/interventii">Înapoi la intervenții</Link>
       </section>
     );
   }
@@ -76,7 +76,7 @@ export default function InterventieDetaliuPage() {
   return (
     <div className={styles.layout}>
       <section className={`panel ${styles.detail}`} data-testid="detail">
-        <Link to="/" className={styles.back}>
+        <Link to="/interventii" className={styles.back}>
           ← Înapoi la intervenții
         </Link>
 

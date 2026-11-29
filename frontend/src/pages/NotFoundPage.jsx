@@ -8,7 +8,7 @@ export default function NotFoundPage() {
       <p className={styles.cod}>404</p>
       <h2>Pagina nu există</h2>
       <p className="info">Adresa cerută nu duce nicăieri. Poate ai greșit un caracter?</p>
-      <Link to="/" className="btn">
+      <Link to="/interventii" className="btn">
         Înapoi la intervenții
       </Link>
     </section>

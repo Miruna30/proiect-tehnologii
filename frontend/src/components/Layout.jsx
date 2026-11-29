@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import styles from "./Layout.module.css";
 
 // NavLink marchează singur pagina curentă
@@ -14,10 +14,42 @@ function temaInitiala() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-// Antetul, navigația și subsolul, comune tuturor paginilor.
-// Pagina curentă se desenează în locul lui <Outlet />.
+// Antetul (cu meniul lateral), conținutul paginii curente și subsolul,
+// comune tuturor paginilor. Pagina curentă se desenează în locul lui <Outlet />.
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
+  const [meniuDeschis, setMeniuDeschis] = useState(false);
+  const [derulat, setDerulat] = useState(false);
+  const { pathname, hash } = useLocation();
+
+  // Pe pagina de start antetul stă transparent peste imagine
+  const peStart = pathname === "/";
+
+  // La schimbarea paginii, pornim de sus (React Router păstrează altfel poziția de derulare).
+  // Excepție: linkurile cu # (de exemplu /#despre), care duc la o secțiune.
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  // Ținem minte dacă pagina a fost derulată (antetul de pe pagina de start își schimbă fundalul)
+  useEffect(() => {
+    function laDerulare() {
+      setDerulat(window.scrollY > 40);
+    }
+    laDerulare();
+    window.addEventListener("scroll", laDerulare, { passive: true });
+    return () => window.removeEventListener("scroll", laDerulare);
+  }, []);
+
+  // Meniul se închide cu tasta Escape
+  useEffect(() => {
+    if (!meniuDeschis) return;
+    function laTasta(e) {
+      if (e.key === "Escape") setMeniuDeschis(false);
+    }
+    window.addEventListener("keydown", laTasta);
+    return () => window.removeEventListener("keydown", laTasta);
+  }, [meniuDeschis]);
 
   function handleTema() {
     const noua = tema === "dark" ? "light" : "dark";
@@ -30,22 +62,45 @@ export default function Layout() {
     }
   }
 
+  function inchideMeniul() {
+    setMeniuDeschis(false);
+  }
+
+  // „Despre noi” e o secțiune a paginii de start. Dacă suntem deja acolo,
+  // derulăm direct (adresa /#despre poate fi deja cea curentă).
+  function laDespre() {
+    inchideMeniul();
+    if (pathname === "/") {
+      document.getElementById("despre")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
   return (
     <>
-      <header className={styles.header}>
+      <header
+        className={
+          peStart
+            ? `${styles.header} ${styles.transparent} ${derulat ? styles.plin : ""}`
+            : styles.header
+        }
+      >
         <div className={styles.inner}>
-          <Link to="/" className={styles.logo}>
+          <button
+            type="button"
+            className={meniuDeschis ? `${styles.burger} ${styles.deschis}` : styles.burger}
+            onClick={() => setMeniuDeschis(!meniuDeschis)}
+            aria-expanded={meniuDeschis}
+            aria-controls="meniu-principal"
+            aria-label={meniuDeschis ? "Închide meniul" : "Deschide meniul"}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          <Link to="/" className={styles.logo} onClick={inchideMeniul}>
             Auto<span>Jurnal</span>
           </Link>
-
-          <nav className={styles.nav} data-testid="nav">
-            <NavLink to="/" end className={navClass}>
-              Intervenții
-            </NavLink>
-            <NavLink to="/despre" className={navClass}>
-              Despre
-            </NavLink>
-          </nav>
 
           <button
             type="button"
@@ -58,7 +113,42 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      {/* Fundalul întunecat din spatele meniului: un click pe el închide meniul */}
+      <div
+        className={meniuDeschis ? `${styles.fundal} ${styles.vizibil}` : styles.fundal}
+        onClick={inchideMeniul}
+        aria-hidden="true"
+      />
+
+      {/* Meniul lateral. Rămâne în pagină și când e închis (doar ascuns din CSS). */}
+      <aside
+        id="meniu-principal"
+        className={meniuDeschis ? `${styles.meniu} ${styles.vizibil}` : styles.meniu}
+        aria-hidden={!meniuDeschis}
+      >
+        <p className={styles.meniuTitlu}>Meniu</p>
+        <nav data-testid="nav">
+          <ul className={styles.lista}>
+            <li>
+              <Link to="/#despre" className={styles.link} onClick={laDespre}>
+                Despre noi
+              </Link>
+            </li>
+            <li>
+              <NavLink to="/servicii" className={navClass} onClick={inchideMeniul}>
+                Serviciile noastre
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/interventii" className={navClass} onClick={inchideMeniul}>
+                Intervenții
+              </NavLink>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main className={peStart ? styles.mainStart : styles.main}>
         <Outlet />
       </main>
 

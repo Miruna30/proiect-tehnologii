@@ -1,0 +1,234 @@
+/* Secțiunea de deschidere: cât tot ecranul, imaginea estompată în spate */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--header-bg);
+  color: var(--header-text);
+  text-align: center;
+}
+
+/* imaginea, estompată și ușor mărită (ca marginile estompate să nu se vadă) */
+.imagine {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(3px) brightness(0.55);
+  transform: scale(1.06);
+}
+
+/* un strat închis peste imagine, ca titlul să se citească bine */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(13, 14, 13, 0.35), rgba(13, 14, 13, 0.75));
+}
+
+.continut {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  padding: 120px 20px 100px;
+}
+
+/* eticheta conturată de deasupra titlului */
+.eticheta {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(238, 170, 69, 0.1);
+  color: var(--accent);
+  font-family: var(--font-titlu);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.titlu {
+  margin: 0;
+  font-family: var(--font-titlu);
+  font-size: clamp(3.5rem, 13vw, 8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.titlu span { color: var(--accent); }
+
+.subtitlu {
+  max-width: 600px;
+  margin: 20px auto 32px;
+  font-size: 1.2rem;
+  color: var(--header-muted);
+}
+
+.butoane {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btnContur {
+  display: inline-block;
+  padding: 12px 18px;
+  border: 1px solid var(--header-text);
+  border-radius: 4px;
+  color: var(--header-text);
+  font-family: var(--font-titlu);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btnContur:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* îndemnul de derulare, jos pe mijloc */
+.jos {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--header-muted);
+  font-family: var(--font-logo);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.jos:hover { color: var(--accent); }
+
+.sageata {
+  width: 14px;
+  height: 14px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  animation: salt 1.6s infinite;
+}
+
+@keyframes salt {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sageata { animation: none; }
+}
+
+/* Secțiunea „Despre noi” */
+.despre {
+  padding: 80px 16px;
+  scroll-margin-top: 70px;  /* ca antetul fix să nu acopere titlul */
+}
+
+.interior {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.supratitlu {
+  margin: 0 0 6px;
+  color: var(--accent-text);
+  font-family: var(--font-titlu);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.h2 {
+  margin: 0 0 16px;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.h2 span { color: var(--accent-text); }
+
+.lead {
+  max-width: 760px;
+  margin: 0 0 40px;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.puncte {
+  list-style: none;
+  margin: 0 0 40px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.puncte li {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.puncte h3 {
+  margin: 6px 0 8px;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.puncte p { margin: 0; color: var(--muted); }
+
+.numar {
+  font-family: var(--font-titlu);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+/* caseta cu bară portocalie în stânga */
+.proiect {
+  padding: 20px 24px;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+
+.proiect h3 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+}
+
+.proiect p { margin: 0 0 6px; }
+
+.stack {
+  color: var(--muted);
+  font-family: var(--font-logo);
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 800px) {
+  .puncte { grid-template-columns: 1fr; }
+}
