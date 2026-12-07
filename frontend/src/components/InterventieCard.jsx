@@ -31,6 +31,9 @@ export default function InterventieCard({ interventie, onToggle, onDelete }) {
           <span className={`badge badge-${interventie.tip}`}>
             {ETICHETE_TIP[interventie.tip]}
           </span>
+          {interventie.categorie_nume && (
+            <span className={styles.categorie}>{interventie.categorie_nume}</span>
+          )}
           <p className={styles.meta}>
             {interventie.masina} · {formatData(interventie.data)} ·{" "}
             {formatNumar(interventie.km)} km · {formatNumar(interventie.cost)} lei

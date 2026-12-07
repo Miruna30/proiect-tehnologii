@@ -1,75 +1,120 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaInterventie } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let interventii = [
-  { id: 1, titlu: "Schimb ulei și filtre", efectuata: false, tip: "revizie", masina: "VW Golf 7 · B 77 MRP", data: "2026-12-05", km: 152000, cost: 650 },
-  { id: 2, titlu: "Înlocuire plăcuțe frână față", efectuata: true, tip: "reparatie", masina: "VW Golf 7 · B 77 MRP", data: "2026-10-14", km: 149800, cost: 420 },
-  { id: 3, titlu: "Inspecție tehnică periodică (ITP)", efectuata: false, tip: "inspectie", masina: "Dacia Logan · IF 12 ABC", data: "2027-01-20", km: 98000, cost: 180 },
-  { id: 4, titlu: "Diagnoză martor motor aprins", efectuata: true, tip: "diagnoza", masina: "Dacia Logan · IF 12 ABC", data: "2026-09-02", km: 96500, cost: 150 },
-  { id: 5, titlu: "Schimb kit distribuție", efectuata: false, tip: "reparatie", masina: "Dacia Logan · IF 12 ABC", data: "2027-03-10", km: 100000, cost: 1800 },
-  { id: 6, titlu: "Revizie anuală", efectuata: true, tip: "revizie", masina: "VW Golf 7 · B 77 MRP", data: "2026-03-18", km: 140200, cost: 900 },
-  { id: 7, titlu: "Înlocuire baterie", efectuata: true, tip: "reparatie", masina: "Toyota Yaris · B 210 YRS", data: "2026-01-25", km: 61300, cost: 540 },
-];
-let nextId = 8;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
+const SELECT_INTERVENTIE = `
+  SELECT t.id, t.titlu, t.efectuata, t.tip, t.masina, t.data, t.km, t.cost,
+         t.categorie_id, c.nume AS categorie_nume, t.created_at
+  FROM interventii t
+  LEFT JOIN categorii c ON c.id = t.categorie_id
+`;
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1, iar DECIMAL ca text
+function mapInterventie(row) {
+  return { ...row, efectuata: Boolean(row.efectuata), cost: Number(row.cost) };
+}
+
+async function getInterventie(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_INTERVENTIE} WHERE t.id = ? AND t.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapInterventie(rows[0]) : null;
+}
+
+// Validează :id și încarcă elementul, sau răspunde cu 400 / 404
+async function loadInterventie(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = interventii.findIndex((i) => i.id === id);
-  if (index === -1) {
+  const interventie = await getInterventie(id, DEMO_USER_ID);
+  if (!interventie) {
     res.status(404).json({ error: "Intervenția nu există" });
+    return null;
   }
-  return index;
+  return interventie;
 }
 
 // GET /interventii (opțional ?masina=..., folosit de istoricul mașinii)
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
   const { masina } = req.query;
-  res.json(masina ? interventii.filter((i) => i.masina === masina) : interventii);
+  const filtru = typeof masina === "string" && masina !== "" ? " AND t.masina = ?" : "";
+  const params = filtru ? [DEMO_USER_ID, masina] : [DEMO_USER_ID];
+  const [rows] = await pool.query(
+    `${SELECT_INTERVENTIE} WHERE t.user_id = ?${filtru} ORDER BY t.data DESC, t.id DESC`,
+    params
+  );
+  res.json(rows.map(mapInterventie));
 });
 
 // GET /interventii/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(interventii[index]);
+router.get("/:id", async (req, res) => {
+  const interventie = await loadInterventie(req, res);
+  if (interventie) res.json(interventie);
 });
 
 // POST /interventii
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaInterventie(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const interventie = { id: nextId++, ...date };
-  interventii.push(interventie);
-  res.status(201).json(interventie);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO interventii
+       (user_id, categorie_id, titlu, efectuata, tip, masina, data, km, cost)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.titlu,
+      date.efectuata,
+      date.tip,
+      date.masina,
+      date.data,
+      date.km,
+      date.cost,
+    ]
+  );
+  res.status(201).json(await getInterventie(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /interventii/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const interventie = await loadInterventie(req, res);
+  if (!interventie) return;
   const { erori, date } = valideazaInterventie(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  interventii[index] = { ...interventii[index], ...date };
-  res.json(interventii[index]);
+  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaInterventie
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE interventii SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), interventie.id, DEMO_USER_ID]
+  );
+  res.json(await getInterventie(interventie.id, DEMO_USER_ID));
 });
 
 // DELETE /interventii/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  interventii.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const interventie = await loadInterventie(req, res);
+  if (!interventie) return;
+  await pool.query("DELETE FROM interventii WHERE id = ? AND user_id = ?", [
+    interventie.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

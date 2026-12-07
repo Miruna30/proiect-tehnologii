@@ -1,2 +1,5 @@
 /.DS_Store
 node_modules/
+
+# Parolele locale (.env.example rămâne pe Git)
+.env

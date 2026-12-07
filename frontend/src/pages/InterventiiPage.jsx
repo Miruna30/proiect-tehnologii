@@ -6,6 +6,7 @@ import { formatData, formatNumar, numarCu } from "../format.js";
 import {
   createInterventie,
   deleteInterventie,
+  fetchCategorii,
   fetchInterventii,
   updateInterventie,
 } from "../api.js";
@@ -14,6 +15,7 @@ import styles from "./InterventiiPage.module.css";
 // Pagina principală: formularul și lista (state-ul, efectul și funcțiile din Etapa 7).
 export default function InterventiiPage() {
   const [interventii, setInterventii] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -28,8 +30,15 @@ export default function InterventiiPage() {
 
     async function load() {
       try {
-        const data = await fetchInterventii();
-        if (!ignore) setInterventii(data);
+        // cele două cereri pleacă în paralel
+        const [dateInterventii, dateCategorii] = await Promise.all([
+          fetchInterventii(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setInterventii(dateInterventii);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Serverul din backend/ este pornit?`);
       } finally {
@@ -47,7 +56,7 @@ export default function InterventiiPage() {
   // Eroarea nu se prinde aici: ajunge în formular, care o afișează.
   async function handleAdd(interventie) {
     const creata = await createInterventie(interventie); // serverul întoarce elementul cu id
-    setInterventii((prev) => [...prev, creata]);
+    setInterventii((prev) => [creata, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -103,7 +112,7 @@ export default function InterventiiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă intervenție</h2>
-        <InterventieForm onAdd={handleAdd} masini={masini} />
+        <InterventieForm categorii={categorii} masini={masini} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">

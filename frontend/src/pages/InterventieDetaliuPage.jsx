@@ -1,19 +1,28 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchInterventie, fetchInterventiiMasina } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import InterventieForm from "../components/InterventieForm.jsx";
+import {
+  deleteInterventie,
+  fetchCategorii,
+  fetchInterventie,
+  fetchInterventiiMasina,
+  updateInterventie,
+} from "../api.js";
 import { ETICHETE_TIP } from "../constants.js";
 import { formatData, formatNumar, numarCu, textZile, zilePanaLa } from "../format.js";
 import styles from "./InterventieDetaliuPage.module.css";
 
 // Pagina unei singure intervenții, la adresa /interventii/:id.
-// Pe lângă câmpurile din card arată cât timp a trecut (sau mai e) până la ea
-// și istoricul complet al mașinii, cu suma cheltuită pe ea.
+// Are două moduri: afișare (cu istoricul mașinii) și editare (același formular ca la adăugare).
 export default function InterventieDetaliuPage() {
   const { id } = useParams(); // text din URL, de exemplu "3"
+  const navigate = useNavigate();
   const [interventie, setInterventie] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [istoric, setIstoric] = useState([]); // toate intervențiile aceleiași mașini
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editare, setEditare] = useState(false);
 
   // Se reîncarcă dacă se schimbă id-ul din adresă (de exemplu, la un click în istoric)
   useEffect(() => {
@@ -21,12 +30,18 @@ export default function InterventieDetaliuPage() {
 
     async function load() {
       try {
-        const data = await fetchInterventie(id);
+        // intervenția și categoriile pleacă în paralel
+        const [data, dateCategorii] = await Promise.all([
+          fetchInterventie(id),
+          fetchCategorii(),
+        ]);
         if (ignore) return;
         setInterventie(data);
+        setCategorii(dateCategorii);
+        setEditare(false);
         setError(null); // o eroare de la un id anterior nu mai este valabilă
 
-        // A doua cerere depinde de prima: are nevoie de mașina intervenției.
+        // Istoricul depinde de prima cerere: are nevoie de mașina intervenției.
         // Dacă eșuează, pagina rămâne utilizabilă, doar fără istoric.
         try {
           const aceeasiMasina = await fetchInterventiiMasina(data.masina);
@@ -47,6 +62,30 @@ export default function InterventieDetaliuPage() {
     };
   }, [id]);
 
+  // „Modifică” din CRUD: PATCH cu câmpurile din formular
+  async function handleSave(modificari) {
+    const actualizata = await updateInterventie(interventie.id, modificari);
+    setInterventie(actualizata);
+    setEditare(false);
+    // mașina se poate schimba la editare, deci istoricul se cere din nou
+    try {
+      const aceeasiMasina = await fetchInterventiiMasina(actualizata.masina);
+      setIstoric(aceeasiMasina.filter((i) => i.masina === actualizata.masina));
+    } catch {
+      setIstoric([]);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Ștergi „${interventie.titlu}”?`)) return;
+    try {
+      await deleteInterventie(interventie.id);
+      navigate("/interventii"); // pagina intervenției nu mai există: înapoi la listă
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
     return (
       <p className="info" data-testid="loading">
@@ -55,7 +94,7 @@ export default function InterventieDetaliuPage() {
     );
   }
 
-  if (error) {
+  if (error && !interventie) {
     return (
       <section className="panel">
         <p className="error" role="alert" data-testid="error">
@@ -72,6 +111,7 @@ export default function InterventieDetaliuPage() {
   const cheltuitMasina = istoric
     .filter((i) => i.efectuata)
     .reduce((suma, i) => suma + i.cost, 0);
+  const masini = [...new Set(istoric.map((i) => i.masina))];
 
   return (
     <div className={styles.layout}>
@@ -80,35 +120,76 @@ export default function InterventieDetaliuPage() {
           ← Înapoi la intervenții
         </Link>
 
-        <h2
-          className={interventie.efectuata ? `${styles.title} ${styles.done}` : styles.title}
-          data-testid="detail-title"
-        >
-          {interventie.titlu}
-        </h2>
+        {editare ? (
+          <>
+            <h2>Editează intervenția</h2>
+            <InterventieForm
+              categorii={categorii}
+              masini={masini}
+              initial={interventie}
+              onSubmit={handleSave}
+              submitLabel="Salvează"
+              resetDupaSalvare={false}
+              arataStatus
+            />
+            <button type="button" className={styles.cancel} onClick={() => setEditare(false)}>
+              Renunță
+            </button>
+          </>
+        ) : (
+          <>
+            <h2
+              className={interventie.efectuata ? `${styles.title} ${styles.done}` : styles.title}
+              data-testid="detail-title"
+            >
+              {interventie.titlu}
+            </h2>
 
-        <div className={styles.tags}>
-          <span className={`badge badge-${interventie.tip}`}>
-            {ETICHETE_TIP[interventie.tip]}
-          </span>
-          <span className={interventie.efectuata ? `${styles.stare} ${styles.efectuata}` : styles.stare}>
-            {interventie.efectuata ? "Efectuată" : "Programată"}
-          </span>
-          <span className={styles.cand}>{textZile(zile)}</span>
-        </div>
+            <div className={styles.tags}>
+              <span className={`badge badge-${interventie.tip}`}>
+                {ETICHETE_TIP[interventie.tip]}
+              </span>
+              <span
+                className={
+                  interventie.efectuata ? `${styles.stare} ${styles.efectuata}` : styles.stare
+                }
+              >
+                {interventie.efectuata ? "Efectuată" : "Programată"}
+              </span>
+              <span className={styles.cand}>{textZile(zile)}</span>
+            </div>
 
-        <dl className={styles.fields}>
-          <dt>Mașina</dt>
-          <dd>{interventie.masina}</dd>
-          <dt>Data</dt>
-          <dd>{formatData(interventie.data)}</dd>
-          <dt>Kilometraj</dt>
-          <dd>{formatNumar(interventie.km)} km</dd>
-          <dt>Cost</dt>
-          <dd>{formatNumar(interventie.cost)} lei</dd>
-          <dt>ID</dt>
-          <dd>{interventie.id}</dd>
-        </dl>
+            <dl className={styles.fields}>
+              <dt>Mașina</dt>
+              <dd>{interventie.masina}</dd>
+              <dt>Categorie</dt>
+              <dd>{interventie.categorie_nume ?? "Fără categorie"}</dd>
+              <dt>Data</dt>
+              <dd>{formatData(interventie.data)}</dd>
+              <dt>Kilometraj</dt>
+              <dd>{formatNumar(interventie.km)} km</dd>
+              <dt>Cost</dt>
+              <dd>{formatNumar(interventie.cost)} lei</dd>
+              <dt>Adăugată la</dt>
+              <dd>{new Date(interventie.created_at).toLocaleString("ro-RO")}</dd>
+            </dl>
+
+            {error && (
+              <p className="error" role="alert" data-testid="error">
+                {error}
+              </p>
+            )}
+
+            <div className={styles.actions}>
+              <button className="btn" onClick={() => setEditare(true)} data-testid="detail-edit">
+                Editează
+              </button>
+              <button className="btn-danger" onClick={handleDelete} data-testid="detail-delete">
+                Șterge
+              </button>
+            </div>
+          </>
+        )}
       </section>
 
       <section className="panel">

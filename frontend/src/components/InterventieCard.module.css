@@ -86,3 +86,18 @@
 @media (max-width: 700px) {
   .card { align-items: flex-start; }
 }
+
+/* Etapa 10: eticheta categoriei, lângă badge-ul tipului */
+.categorie {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--muted);
+  font-family: var(--font-titlu);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}

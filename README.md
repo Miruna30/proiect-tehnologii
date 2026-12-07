@@ -136,27 +136,43 @@ routes for all five operations on `/interventii`, server side validation
 `{ "error": "..." }`, a 404 route, central error handling and CORS. Data is
 still kept in memory and resets on restart.
 
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker. Data lives in three tables (`users`, `categorii`,
+`interventii`), with foreign keys, an ENUM for the type and a BOOLEAN for the
+state. Every query is parameterized, and a LEFT JOIN brings the category name
+(Motor, Frânare, Suspensie, Electrică, Caroserie) with every intervention.
+Editing and deleting are done on the detail page, with the same form used to
+add.
+
 ## How to run
 
-Requires Node.js 20.19 or newer.
+Requires Node.js 20.19 or newer and Docker Desktop.
 
-    cd backend && npm install && npm run dev     # terminal 1, port 3001
-    cd frontend && npm install && npm run dev    # terminal 2, port 5173
+    cp .env.example .env                      # passwords for the database
+    docker compose up -d                      # MariaDB on port 3306
+
+    cd backend && cp .env.example .env        # same DB values as the root .env
+    npm install && npm run dev                # terminal 1, port 3001
+
+    cd frontend && npm install && npm run dev # terminal 2, port 5173
+
+`docker compose down -v` deletes the data; the next `up -d` loads
+`database/schema.sql` again.
 
 Quick API checks:
 
     curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii
+    curl -s -w ' -> %{http_code}\n' http://localhost:3001/categorii
     curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
       -H "Content-Type: application/json" \
-      -d '{"titlu":"Din curl","masina":"Dacia Logan · IF 12 ABC","data":"2026-12-20","km":98500}'
+      -d '{"titlu":"Din curl","masina":"Dacia Logan · IF 12 ABC","data":"2026-12-20","km":98500,"categorie_id":1}'
     curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
       -H "Content-Type: application/json" -d '{"titlu":""}'
     curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii/999
 
 ## Roadmap (next stages)
 
-- **Stage 10, database:** interventions saved in a database; the category
-  (Motor, Frânare, Suspensie, Electrică, Caroserie) becomes a related table.
 - **Stage 11, authentication:** each user sees only their own cars.
 - **Later ideas:** reminders for periodic deadlines (inspection, insurance,
   oil change every 15,000 km), cost per year chart.
@@ -180,7 +196,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Checklists
 

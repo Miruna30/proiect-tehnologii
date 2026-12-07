@@ -43,3 +43,7 @@ export function fetchInterventie(id) {
 export function fetchInterventiiMasina(masina) {
   return request(`/interventii?masina=${encodeURIComponent(masina)}`);
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

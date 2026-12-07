@@ -11,22 +11,49 @@ function azi() {
   return `${d.getFullYear()}-${luna}-${zi}`;
 }
 
-// Formular controlat: state-ul React este sursa de adevăr pentru câmpuri.
+// Valorile unui formular gol (data de azi se calculează la fiecare formular nou)
+function gol() {
+  return {
+    titlu: "",
+    tip: "revizie",
+    masina: "",
+    data: azi(),
+    km: "",
+    cost: "",
+    categorie_id: null,
+    efectuata: false,
+  };
+}
+
+// Formular controlat, folosit și la adăugare (pagina cu lista), și la editare
+// (pagina de detaliu). Nu știe ce face cu datele: le dă funcției onSubmit.
 // masini = mașinile existente, propuse ca sugestii în câmpul Mașina.
-export default function InterventieForm({ onAdd, masini }) {
-  const [titlu, setTitlu] = useState("");
-  const [tip, setTip] = useState("revizie");
-  const [masina, setMasina] = useState("");
-  const [data, setData] = useState(azi);
-  const [km, setKm] = useState("");
-  const [cost, setCost] = useState("");
+export default function InterventieForm({
+  categorii = [],
+  masini = [],
+  initial = null,
+  onSubmit,
+  submitLabel = "Adaugă",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const start = initial ?? gol();
+  const [titlu, setTitlu] = useState(start.titlu);
+  const [tip, setTip] = useState(start.tip);
+  const [masina, setMasina] = useState(start.masina);
+  const [data, setData] = useState(start.data);
+  // câmpurile numerice se țin ca text cât timp se scrie în ele
+  const [km, setKm] = useState(String(start.km));
+  const [cost, setCost] = useState(String(start.cost));
+  const [categorieId, setCategorieId] = useState(start.categorie_id);
+  const [efectuata, setEfectuata] = useState(start.efectuata);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault(); // oprește reîncărcarea paginii
 
-    // Câmpurile numerice sunt text în formular; se transformă abia acum.
+    // Câmpurile numerice se transformă abia acum.
     // Un câmp gol devine NaN pentru km (obligatoriu) și 0 pentru cost (opțional).
     const interventie = {
       titlu: titlu.trim(),
@@ -35,7 +62,8 @@ export default function InterventieForm({ onAdd, masini }) {
       data,
       km: km.trim() === "" ? NaN : Number(km),
       cost: cost.trim() === "" ? 0 : Number(cost),
-      efectuata: false,
+      categorie_id: categorieId,
+      efectuata,
     };
 
     const mesaj = valideazaInterventie(interventie);
@@ -47,13 +75,16 @@ export default function InterventieForm({ onAdd, masini }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd(interventie);
+      await onSubmit(interventie);
       // Golirea se face doar dacă salvarea a reușit
-      setTitlu("");
-      setTip("revizie");
-      setKm("");
-      setCost("");
-      // mașina și data rămân: de obicei se adaugă mai multe intervenții la aceeași mașină
+      if (resetDupaSalvare) {
+        setTitlu("");
+        setTip("revizie");
+        setKm("");
+        setCost("");
+        setCategorieId(null);
+        // mașina și data rămân: de obicei se adaugă mai multe intervenții la aceeași mașină
+      }
     } catch (err) {
       setEroare(`Nu am putut salva intervenția: ${err.message}`);
     } finally {
@@ -105,6 +136,25 @@ export default function InterventieForm({ onAdd, masini }) {
         ))}
       </datalist>
 
+      <label>
+        Categorie
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className={styles.row}>
         <label>
           Data
@@ -142,6 +192,18 @@ export default function InterventieForm({ onAdd, masini }) {
         />
       </label>
 
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={efectuata}
+            onChange={(e) => setEfectuata(e.target.checked)}
+            data-testid="form-efectuata"
+          />
+          Efectuată
+        </label>
+      )}
+
       {eroare && (
         <p className="error" role="alert" data-testid="form-error">
           {eroare}
@@ -149,7 +211,7 @@ export default function InterventieForm({ onAdd, masini }) {
       )}
 
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

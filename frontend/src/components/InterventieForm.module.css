@@ -45,3 +45,16 @@
 .form input[aria-invalid="true"] { border-color: var(--danger); }
 
 .form :global(.error) { margin: 0; }
+
+/* Etapa 10: rândul cu bifa „Efectuată”, pe o singură linie */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
