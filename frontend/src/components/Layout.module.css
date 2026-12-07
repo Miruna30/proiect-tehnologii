@@ -69,7 +69,6 @@
 .logo span { color: var(--accent); }
 
 .tema {
-  margin-left: auto;
   padding: 6px 14px;
   border: 1px solid var(--accent);
   border-radius: 4px;
@@ -176,7 +175,58 @@
   padding: 16px 0 32px;
 }
 
+/* Etapa 11: contul din antet (numele și Ieșire, sau linkurile pentru vizitatori) */
+.cont {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user {
+  font-family: var(--font-titlu);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--header-text);
+}
+
+.logout,
+.contLink {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--header-text);
+  font-family: var(--font-titlu);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logout:hover,
+.contLink:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* „Cont nou”, scos în evidență cu portocaliu */
+.contNou {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.contNou:hover { background: var(--accent-dark); }
+
+@media (max-width: 700px) {
+  .user { display: none; }
+}
+
 @media (max-width: 500px) {
   .logo { font-size: 1.5rem; }
-  .tema { font-size: 0.75rem; padding: 5px 8px; }
+  .cont { gap: 6px; }
+  .logout,
+  .contLink { padding: 5px 8px; font-size: 0.85rem; }
+  .tema { padding: 5px 8px; font-size: 0.75rem; }
 }

@@ -145,6 +145,21 @@ state. Every query is parameterized, and a LEFT JOIN brings the category name
 Editing and deleting are done on the detail page, with the same form used to
 add.
 
+## Stage 11: authentication
+
+Register and login with hashed passwords (bcrypt) and JWT. The `/interventii`
+routes are protected by a middleware that checks the token; every
+intervention belongs to a user, and the user id always comes from the token,
+never from the request body. Another user's intervention answers 404 on read,
+update and delete. In React, an auth context keeps the current user, private
+routes send visitors to `/login`, and the header shows the user's name and the
+"Ieșire" button.
+
+Demo accounts (password `parola123` for both), each with their own cars:
+
+- `mihai@autojurnal.local`: VW Golf and Dacia Logan
+- `elena@autojurnal.local`: Toyota Yaris
+
 ## How to run
 
 Requires Node.js 20.19 or newer and Docker Desktop.
@@ -153,6 +168,8 @@ Requires Node.js 20.19 or newer and Docker Desktop.
     docker compose up -d                      # MariaDB on port 3306
 
     cd backend && cp .env.example .env        # same DB values as the root .env
+    # in backend/.env set JWT_SECRET to the output of:
+    # node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
     npm install && npm run dev                # terminal 1, port 3001
 
     cd frontend && npm install && npm run dev # terminal 2, port 5173
@@ -162,18 +179,17 @@ Requires Node.js 20.19 or newer and Docker Desktop.
 
 Quick API checks:
 
-    curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii
-    curl -s -w ' -> %{http_code}\n' http://localhost:3001/categorii
-    curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+    TOKEN=$(curl -s -X POST localhost:3001/auth/login \
       -H "Content-Type: application/json" \
-      -d '{"titlu":"Din curl","masina":"Dacia Logan · IF 12 ABC","data":"2026-12-20","km":98500,"categorie_id":1}'
-    curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
-      -H "Content-Type: application/json" -d '{"titlu":""}'
-    curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii/999
+      -d '{"email":"mihai@autojurnal.local","parola":"parola123"}' \
+      | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
+    curl -s -w ' -> %{http_code}\n' localhost:3001/interventii                                  # 401
+    curl -s -w ' -> %{http_code}\n' -H "Authorization: Bearer $TOKEN" localhost:3001/interventii   # Mihai's list
+    curl -s -w ' -> %{http_code}\n' -H "Authorization: Bearer $TOKEN" localhost:3001/interventii/7 # Elena's: 404
+    curl -s -w ' -> %{http_code}\n' localhost:3001/categorii
 
 ## Roadmap (next stages)
 
-- **Stage 11, authentication:** each user sees only their own cars.
 - **Later ideas:** reminders for periodic deadlines (inspection, insurance,
   oil change every 15,000 km), cost per year chart.
 
@@ -197,7 +213,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Checklists
 

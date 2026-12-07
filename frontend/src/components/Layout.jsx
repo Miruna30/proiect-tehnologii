@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 // NavLink marchează singur pagina curentă
@@ -21,6 +22,8 @@ export default function Layout() {
   const [meniuDeschis, setMeniuDeschis] = useState(false);
   const [derulat, setDerulat] = useState(false);
   const { pathname, hash } = useLocation();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   // Pe pagina de start antetul stă transparent peste imagine
   const peStart = pathname === "/";
@@ -66,6 +69,12 @@ export default function Layout() {
     setMeniuDeschis(false);
   }
 
+  function handleLogout() {
+    inchideMeniul();
+    logout();
+    navigate("/login");
+  }
+
   // „Despre noi” e o secțiune a paginii de start. Dacă suntem deja acolo,
   // derulăm direct (adresa /#despre poate fi deja cea curentă).
   function laDespre() {
@@ -101,6 +110,34 @@ export default function Layout() {
           <Link to="/" className={styles.logo} onClick={inchideMeniul}>
             Auto<span>Jurnal</span>
           </Link>
+
+          {/* Contul: numele și Ieșire, sau linkurile pentru vizitatori */}
+          <div className={styles.cont}>
+            {user ? (
+              <>
+                <span className={styles.user} title={user.email}>
+                  {user.nume}
+                </span>
+                <button
+                  type="button"
+                  className={styles.logout}
+                  onClick={handleLogout}
+                  data-testid="logout"
+                >
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={styles.contLink}>
+                  Autentificare
+                </NavLink>
+                <NavLink to="/register" className={`${styles.contLink} ${styles.contNou}`}>
+                  Cont nou
+                </NavLink>
+              </>
+            )}
+          </div>
 
           <button
             type="button"
