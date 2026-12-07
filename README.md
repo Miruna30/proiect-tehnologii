@@ -128,18 +128,33 @@ classes. Fixed values and their labels live in `src/constants.js`.
 - the list and the add form moved, unchanged, to `/interventii`; the detail
   page stays at `/interventii/:id`.
 
+## Stage 9: own backend
+
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes for all five operations on `/interventii`, server side validation
+(`src/validation.js`, the same rules as the form), error messages in the form
+`{ "error": "..." }`, a 404 route, central error handling and CORS. Data is
+still kept in memory and resets on restart.
+
 ## How to run
 
 Requires Node.js 20.19 or newer.
 
-    cd frontend
-    npm install
-    npm run api    # terminal 1, http://localhost:3001/interventii
-    npm run dev    # terminal 2, http://localhost:5173
+    cd backend && npm install && npm run dev     # terminal 1, port 3001
+    cd frontend && npm install && npm run dev    # terminal 2, port 5173
+
+Quick API checks:
+
+    curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii
+    curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+      -H "Content-Type: application/json" \
+      -d '{"titlu":"Din curl","masina":"Dacia Logan · IF 12 ABC","data":"2026-12-20","km":98500}'
+    curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+      -H "Content-Type: application/json" -d '{"titlu":""}'
+    curl -s -w ' -> %{http_code}\n' http://localhost:3001/interventii/999
 
 ## Roadmap (next stages)
 
-- **Stage 9, own server:** a Node.js API replacing json-server.
 - **Stage 10, database:** interventions saved in a database; the category
   (Motor, Frânare, Suspensie, Electrică, Caroserie) becomes a related table.
 - **Stage 11, authentication:** each user sees only their own cars.
@@ -164,7 +179,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Checklists
 

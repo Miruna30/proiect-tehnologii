@@ -8,7 +8,9 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) {
-    throw new Error(`Eroare server: ${res.status}`);
+    // API-ul propriu răspunde cu { error: "..." }
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Eroare server: ${res.status}`);
   }
   // 204 No Content nu are corp
   return res.status === 204 ? null : res.json();
@@ -37,7 +39,7 @@ export function fetchInterventie(id) {
   return request(`/interventii/${id}`);
 }
 
-// Toate intervențiile unei mașini (json-server filtrează după câmp: ?masina=...)
+// Toate intervențiile unei mașini (serverul filtrează după ?masina=...)
 export function fetchInterventiiMasina(masina) {
   return request(`/interventii?masina=${encodeURIComponent(masina)}`);
 }

@@ -93,7 +93,7 @@ export default function HomePage() {
               pas cu pas, de la o machetă statică la o aplicație completă.
             </p>
             <p className={styles.stack}>
-              React · Vite · React Router · CSS Modules · json-server
+              React · Vite · React Router · CSS Modules · Node.js · Express
             </p>
           </div>
         </div>

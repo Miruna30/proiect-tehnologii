@@ -31,7 +31,7 @@ export default function InterventiiPage() {
         const data = await fetchInterventii();
         if (!ignore) setInterventii(data);
       } catch (err) {
-        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Rulează npm run api?`);
+        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Serverul din backend/ este pornit?`);
       } finally {
         if (!ignore) setLoading(false);
       }
