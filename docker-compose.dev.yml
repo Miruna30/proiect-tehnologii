@@ -1,0 +1,7 @@
+# Doar pentru dezvoltare, cu npm run dev pe calculator:
+# publică portul bazei de date, ca backendul pornit local să ajungă la ea.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"

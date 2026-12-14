@@ -160,12 +160,49 @@ Demo accounts (password `parola123` for both), each with their own cars:
 - `mihai@autojurnal.local`: VW Golf and Dacia Logan
 - `elena@autojurnal.local`: Toyota Yaris
 
+## Stage 12: Docker Compose
+
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+
+    cp .env.example .env
+    docker compose up --build
+
+App: http://localhost:8080 · API: http://localhost:3001
+
+The frontend image is built in two steps (Node builds the files, nginx serves
+them, so the final image has no Node); nginx sends `index.html` for every
+unknown address, so refreshing `/interventii/1` works. The backend starts only
+after the database is healthy, retries the connection, and runs as a non-root
+user. Missing secrets stop `docker compose` with a clear message.
+
 ## How to run
 
-Requires Node.js 20.19 or newer and Docker Desktop.
+### With Docker (how the project is submitted)
 
-    cp .env.example .env                      # passwords for the database
-    docker compose up -d                      # MariaDB on port 3306
+Requires only Docker Desktop.
+
+    cp .env.example .env          # then change the passwords and JWT_SECRET
+    docker compose up --build     # first run takes a few minutes
+
+Open http://localhost:8080 and log in with a demo account.
+
+| Command | What it does |
+| --- | --- |
+| `docker compose up --build` | builds the images and starts everything |
+| `docker compose up -d` | starts in the background, without rebuilding |
+| `docker compose ps` | shows the state of the three services |
+| `docker compose logs -f backend` | follows what the backend prints |
+| `docker compose down` | stops everything, keeps the data |
+| `docker compose down -v` | stops and deletes the data, so `schema.sql` runs again |
+
+### For development (instant reload)
+
+Requires Node.js 20.19 or newer and Docker Desktop. Only the database runs in
+Docker, with its port published for the local backend.
+
+    cp .env.example .env
+    docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 
     cd backend && cp .env.example .env        # same DB values as the root .env
     # in backend/.env set JWT_SECRET to the output of:
@@ -174,8 +211,8 @@ Requires Node.js 20.19 or newer and Docker Desktop.
 
     cd frontend && npm install && npm run dev # terminal 2, port 5173
 
-`docker compose down -v` deletes the data; the next `up -d` loads
-`database/schema.sql` again.
+Stop the Docker backend first (`docker compose stop backend frontend`), since
+both use port 3001.
 
 Quick API checks:
 
@@ -214,7 +251,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Checklists
 
